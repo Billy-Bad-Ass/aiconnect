@@ -65,6 +65,27 @@ test('a bare address ends before that mark when the text goes on with no space, 
   assert.equal(run.kind === 'link' && run.href, escaped);
 });
 
+test('a bare address ends before an em dash written with no space, as models and Chinese write it', () => {
+  const href = 'https://shop.example/returns';
+  const link = { kind: 'link', runs: [{ kind: 'text', text: 'shop.example/returns' }], href, address: true };
+  assert.deepEqual(inlineRuns(`Read ${href}\u2014it covers 30 days.`), [
+    { kind: 'text', text: 'Read ' }, link, { kind: 'text', text: '\u2014it covers 30 days.' },
+  ]);
+  assert.deepEqual(inlineRuns(`${href}\u2014`), [link, { kind: 'text', text: '\u2014' }]);
+  assert.deepEqual(inlineRuns(`\u8bf7\u770b${href}\u2014\u2014\u5305\u62ec\u8fd0\u8d39`), [
+    { kind: 'text', text: '\u8bf7\u770b' }, link, { kind: 'text', text: '\u2014\u2014\u5305\u62ec\u8fd0\u8d39' },
+  ]);
+  const escaped = 'https://en.wikipedia.org/wiki/Em_dash_%E2%80%94_test';
+  const [run] = inlineRuns(`${escaped}\u2014next`);
+  assert.equal(run.kind === 'link' && run.href, escaped);
+});
+
+test('an en dash inside an address, as in a title of Wikipedia, stays part of it', () => {
+  const title = 'https://en.wikipedia.org/wiki/Michelson\u2013Morley_experiment';
+  const [run] = inlineRuns(`See ${title}\u2014the classic null result.`).filter((r) => r.kind === 'link');
+  assert.equal(run.kind === 'link' && run.href, title);
+});
+
 test('a wide colon inside an address, as in a title of the Chinese Wikipedia, stays part of it', () => {
   const film = 'https://zh.wikipedia.org/wiki/\u590d\u4ec7\u8005\u8054\u76df\uff1a\u7ec8\u5c40\u4e4b\u6218';
   const [run] = inlineRuns(`${film}\u3002`);

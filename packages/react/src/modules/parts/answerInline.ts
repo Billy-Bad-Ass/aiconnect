@@ -39,9 +39,15 @@ const SCRIPT_MARKS = '\u1362\u1363\u1364\u1365\u1366\u1367'
   + '\u060c\u061b\u061f\u06d4'
   + '\u0964\u0965'
   + '\u3001\u3002\uff0c\uff1b\uff01\uff1f';
-const CLOSING_MARKS = `.,;:!?\u1361\uff1a${SCRIPT_MARKS}`;
+// The em dash, U+2014, ends an address wherever it stands too. Models write it with no space around it, as in
+// `https://shop.example/returns—it covers 30 days`, and Chinese writes two of it, so the address took the dash and
+// the next word: the link went to `/returns%E2%80%94it`, a page the site does not have. An address that holds one
+// as an escape keeps it. The en dash, U+2013, stays part of an address, since titles of Wikipedia hold it, as in
+// `/wiki/Michelson–Morley_experiment`.
+const ADDRESS_ENDS = `${SCRIPT_MARKS}\u2014`;
+const CLOSING_MARKS = `.,;:!?\u1361\uff1a${ADDRESS_ENDS}`;
 const ADDRESS_PAIR = String.raw`\([^\s()\]>"'\x60*]*\)`;
-const ADDRESS_RUN = String.raw`[^\s()\]>"'\x60*${SCRIPT_MARKS}]*`;
+const ADDRESS_RUN = String.raw`[^\s()\]>"'\x60*${ADDRESS_ENDS}]*`;
 const BARE_ADDRESS = String.raw`(?:${ADDRESS_RUN}(?:${ADDRESS_PAIR}|[^\s)\]>"'\x60*${CLOSING_MARKS}]))+`;
 // A link's destination is read as the answer guard reads it (MARKDOWN_DESTINATION in core's answerGuard.ts), so
 // the module draws no address the guard did not check: no space and no `>`, its parentheses in pairs, an
